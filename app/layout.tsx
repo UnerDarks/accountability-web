@@ -1,10 +1,25 @@
-import { Geist, Geist_Mono, Inter } from "next/font/google"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+
+import { Geist_Mono, Inter } from "next/font/google"
+import { Metadata } from "next"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
+import Providers from "../context/providers"
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+})
+
+export const metadata: Metadata = {
+  title: {
+    default: "Domani Accountability",
+    template: "%s | Domani",
+  },
+  description: "Enterprise accountability management platform",
+}
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
@@ -13,17 +28,19 @@ const fontMono = Geist_Mono({
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode
-}>) {
+}) {
+  const queryClient = new QueryClient()
+
   return (
     <html
-      lang="en"
+      lang="pt-br"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
+      className={cn(inter.variable, fontMono.variable, "font-sans antialiased")}
     >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
+      <body className="min-h-screen w-full bg-background text-foreground">
+        <Providers>{children}</Providers>
       </body>
     </html>
   )
