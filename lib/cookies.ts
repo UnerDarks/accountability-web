@@ -1,5 +1,7 @@
 export const TOKEN_COOKIE         = "accountability_token"
 export const REFRESH_TOKEN_COOKIE = "accountability_refresh_token"
+export const ADMIN_TOKEN_COOKIE = "accountability_admin_token"
+
 
 const COOKIE_OPTIONS = {
   path: "/",

@@ -1,5 +1,11 @@
 import axios from "axios"
-import { TOKEN_COOKIE, REFRESH_TOKEN_COOKIE, setCookie, getCookie, removeCookie } from "./cookies"
+import {
+  TOKEN_COOKIE,
+  REFRESH_TOKEN_COOKIE,
+  setCookie,
+  getCookie,
+  removeCookie,
+} from "./cookies"
 
 export const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
@@ -10,7 +16,10 @@ export const api = axios.create({
 })
 
 // ─── Fila para requisições que chegaram durante o refresh ──────────────────────
-type QueueEntry = { resolve: (token: string) => void; reject: (err: unknown) => void }
+type QueueEntry = {
+  resolve: (token: string) => void
+  reject: (err: unknown) => void
+}
 
 let isRefreshing = false
 let failedQueue: QueueEntry[] = []
@@ -18,7 +27,7 @@ let failedQueue: QueueEntry[] = []
 function processQueue(error: unknown, token: string | null) {
   failedQueue.forEach((entry) => {
     if (error) entry.reject(error)
-    else       entry.resolve(token!)
+    else entry.resolve(token!)
   })
   failedQueue = []
 }
@@ -55,7 +64,24 @@ api.interceptors.response.use(
   async (error) => {
     if (!axios.isAxiosError(error)) return Promise.reject(error)
 
-    const originalRequest = error.config as typeof error.config & { _retry?: boolean }
+    // DETECÇÃO GLOBAL DE FALHA ─────
+    if (!error.response) {
+      if (typeof window !== "undefined") {
+        window.location.replace("/500")
+      }
+      return Promise.reject(error)
+    }
+
+    if (error.response.status >= 500) {
+      if (typeof window !== "undefined") {
+        window.location.replace("/500")
+      }
+      return Promise.reject(error)
+    }
+
+    const originalRequest = error.config as typeof error.config & {
+      _retry?: boolean
+    }
     const status = error.response?.status
 
     // Se não for 401, ou já tentou uma vez, ou é a própria rota de refresh → rejeita direto
@@ -106,7 +132,7 @@ api.interceptors.response.use(
         { headers: { "Content-Type": "application/json" } }
       )
 
-      const newAccessToken: string  = data.accessToken
+      const newAccessToken: string = data.accessToken
       const newRefreshToken: string = data.refreshToken
 
       // Salva os novos tokens
@@ -119,7 +145,6 @@ api.interceptors.response.use(
       // Reexecuta a requisição original
       originalRequest.headers!["Authorization"] = `Bearer ${newAccessToken}`
       return api(originalRequest)
-
     } catch (refreshError) {
       processQueue(refreshError, null)
       clearSession()
