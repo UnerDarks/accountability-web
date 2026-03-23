@@ -16,4 +16,8 @@ export const AuthService = {
     const { data } = await api.post("/auth/setup-password", payload)
     return data
   },
+
+  async logout(refreshToken: string): Promise<void> {
+    await api.post("/auth/logout", { refreshToken })
+  },
 }
