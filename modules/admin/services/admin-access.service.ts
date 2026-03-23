@@ -12,8 +12,8 @@ export const AdminAccessService = {
     return data
   },
 
-  async approve(id: string): Promise<void> {
-    await api.post(`/request-access/${id}/approve`)
+  async approve(id: string, roleId?: string): Promise<void> {
+    await api.post(`/request-access/${id}/approve`, roleId ? { roleId } : undefined)
   },
 
   async reject(id: string, reason?: string): Promise<void> {

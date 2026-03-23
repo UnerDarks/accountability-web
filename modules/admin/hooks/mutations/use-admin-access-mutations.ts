@@ -6,7 +6,8 @@ import { adminAccessKeys } from "../queries/use-admin-access-query"
 export function useApproveAccessMutation() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => AdminAccessService.approve(id),
+    mutationFn: ({ id, roleId }: { id: string; roleId?: string }) =>
+      AdminAccessService.approve(id, roleId),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: adminAccessKeys.list() })
       toast.success("Solicitação aprovada. O usuário receberá o e-mail de configuração.")

@@ -17,28 +17,28 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
+  Briefcase,
   Check,
   Clock,
   Inbox,
   Loader2,
   MailOpen,
   Search,
+  Shield,
   X,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { AccessRequestModel, AccessStatus } from "../../model/AccessRequestModel"
 import { useAdminAccessRequestsQuery } from "../../hooks/queries/use-admin-access-query"
 import { useApproveAccessMutation, useRejectAccessMutation } from "../../hooks/mutations/use-admin-access-mutations"
+import { useAdminRolesQuery } from "../../hooks/queries/use-admin-roles-query"
 
 // ─── Status helpers ────────────────────────────────────────────────────────────
 
@@ -129,7 +129,7 @@ function RejectDialog({
   )
 }
 
-// ─── Approve confirm dialog ────────────────────────────────────────────────────
+// ─── Approve dialog ────────────────────────────────────────────────────────────
 
 function ApproveDialog({
   request,
@@ -141,30 +141,78 @@ function ApproveDialog({
   onOpenChange: (v: boolean) => void
 }) {
   const mutation = useApproveAccessMutation()
+  const { data: roles = [] } = useAdminRolesQuery()
+  const [selectedRoleId, setSelectedRoleId] = useState<string>("")
+
+  function handleApprove() {
+    mutation.mutate(
+      { id: request.id, roleId: selectedRoleId || undefined },
+      { onSuccess: () => { setSelectedRoleId(""); onOpenChange(false) } },
+    )
+  }
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Aprovar solicitação?</AlertDialogTitle>
-          <AlertDialogDescription>
-            O usuário <strong>{request.username}</strong> ({request.email}) receberá um e-mail
-            para configurar seu acesso. Esta ação não pode ser desfeita.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={() => mutation.mutate(request.id, { onSuccess: () => onOpenChange(false) })}
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Aprovar solicitação</DialogTitle>
+        </DialogHeader>
+
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-muted-foreground">
+            O usuário <strong>{request.username}</strong> ({request.email}) receberá um
+            e-mail para configurar seu acesso.
+          </p>
+
+          {request.requestedRole && (
+            <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
+              <Briefcase className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className="text-muted-foreground">Cargo solicitado:</span>
+              <span className="font-medium">{request.requestedRole}</span>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-1.5">
+            <Label className="flex items-center gap-1.5">
+              <Shield className="size-3.5" />
+              Atribuir role (opcional)
+            </Label>
+            <Select value={selectedRoleId} onValueChange={setSelectedRoleId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione uma role…" />
+              </SelectTrigger>
+              <SelectContent>
+                {roles.map((r) => (
+                  <SelectItem key={r.id} value={r.id}>
+                    {r.name}
+                    {r.description && (
+                      <span className="ml-1.5 text-xs text-muted-foreground">— {r.description}</span>
+                    )}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Deixe em branco para criar o usuário sem role específica.
+            </p>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancelar
+          </Button>
+          <Button
+            onClick={handleApprove}
             disabled={mutation.isPending}
             className="gap-1.5 bg-green-600 hover:bg-green-700"
           >
             {mutation.isPending && <Loader2 className="size-4 animate-spin" />}
             Aprovar
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -184,6 +232,12 @@ function RequestCard({ request }: { request: AccessRequestModel }) {
             <StatusBadge status={request.status} />
           </div>
           <p className="truncate text-sm text-muted-foreground">{request.email}</p>
+          {request.requestedRole && (
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+              <Briefcase className="size-3" />
+              {request.requestedRole}
+            </p>
+          )}
           <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(request.createdAt)}</p>
         </div>
 

@@ -5,6 +5,7 @@ export type AccessRequestModel = {
   username: string
   email: string
   reason: string | null
+  requestedRole: string | null
   status: AccessStatus
   createdAt: string
 }
