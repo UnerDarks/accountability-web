@@ -1,10 +1,13 @@
 import { api } from "@/lib/axios"
 
+export type UserRole = "ADMIN" | "USER"
+
 export type UserProfile = {
   id: string
   username: string
   email: string
   phone: string | null
+  role: UserRole
 }
 
 export type UpdateProfilePayload = {
