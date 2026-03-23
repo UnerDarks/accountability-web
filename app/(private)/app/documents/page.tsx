@@ -445,7 +445,7 @@ function CustomTemplateCard({
               {tpl.badge}
             </Badge>
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+              <DropdownMenuTrigger>
                 <Button variant="ghost" size="icon" className="size-6 opacity-0 group-hover:opacity-100 transition-opacity">
                   <MoreVertical className="size-3.5" />
                 </Button>
@@ -616,7 +616,7 @@ export default function DocumentsPage() {
               />
             ))}
             <Card
-              className="border-dashed hover:border-primary/50 hover:bg-primary/5 transition-colors cursor-pointer flex items-center justify-center min-h-[160px]"
+              className="border-dashed hover:border-primary/50 hover:bg-primary/5 transition-colors cursor-pointer flex items-center justify-center min-h-40"
               onClick={() => setCreator(true)}
             >
               <div className="flex flex-col items-center gap-2 text-muted-foreground">
