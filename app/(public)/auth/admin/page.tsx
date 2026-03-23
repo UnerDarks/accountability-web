@@ -255,18 +255,18 @@ function VerifyFlow() {
 
 export default function AdminAuthPage() {
   const { data: status, isLoading, isError } = useTotpStatusQuery()
-  const logout = useLogout()
+  const { logout } = useLogout()
 
   // If not admin (403 from status endpoint) → logout and redirect
   useEffect(() => {
     if (isError) {
       toast.error("Acesso negado. Você não tem permissão de administrador.")
-      logout.mutate()
+      logout();
     }
   }, [isError])
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-muted/30 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-background to-muted/30 p-4">
       <div className="w-full max-w-md space-y-6">
 
         {/* Header */}
@@ -316,7 +316,7 @@ export default function AdminAuthPage() {
             variant="ghost"
             size="sm"
             className="gap-2 text-muted-foreground hover:text-foreground"
-            onClick={() => logout.mutate()}
+            onClick={() => logout()}
           >
             <LogOut className="size-4" />
             Sair da conta
