@@ -18,6 +18,7 @@ import { DocumentTab } from "../tabs/document/document-tab"
 import { TimelineTab } from "../tabs/timeline/timeline-tab"
 import { OverviewTab } from "../tabs/overview/overview-tab"
 import { ReportTab } from "../tabs/report/report-tab"
+import { ApprovalTab } from "../tabs/approval/approval-tab"
 
 export function AccountabilityPanel() {
   const { id, general } = useAccountability()
@@ -128,6 +129,9 @@ export function AccountabilityPanel() {
             isLoadingHistory={isLoadingHistory}
             isErrorHistory={isErrorHistory}
           />
+        )}
+        {active === "approval" && status && (
+          <ApprovalTab accountabilityId={id} status={status} />
         )}
       </div>
 

@@ -1,4 +1,4 @@
-import { FileSpreadsheet, FileText, GitCommitHorizontal, LayoutDashboard, MessageSquare } from "lucide-react";
+import { FileSpreadsheet, FileText, GitCommitHorizontal, LayoutDashboard, MessageSquare, ShieldCheck } from "lucide-react";
 
 export const tabs = [
   { id: "overview",   label: "Visão Geral",  icon: LayoutDashboard },
@@ -6,4 +6,5 @@ export const tabs = [
   { id: "report",     label: "Relatório",    icon: FileSpreadsheet },
   { id: "comments",   label: "Comentários",  icon: MessageSquare },
   { id: "timeline",   label: "Timeline",     icon: GitCommitHorizontal },
+  { id: "approval",   label: "Aprovação",    icon: ShieldCheck },
 ]
