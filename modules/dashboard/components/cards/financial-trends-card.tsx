@@ -1,26 +1,36 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { MonthlyTotal } from "../../model/DashboardModel"
 import { FinancialAreaChart } from "../charts/financial-area-chart"
 
-export function FinancialTrendsCard() {
-  const chartData = [
-    { month: "Jan", revenue: 1100000, expenses: 600000 },
-    { month: "Feb", revenue: 1500000, expenses: 800000 },
-    { month: "Mar", revenue: 1700000, expenses: 1100000 },
-    { month: "Apr", revenue: 2200000, expenses: 1150000 },
-    { month: "May", revenue: 2600000, expenses: 1300000 },
-    { month: "Jun", revenue: 2800000, expenses: 1350000 },
-    { month: "Jul", revenue: 3200000, expenses: 1500000 },
-    { month: "Aug", revenue: 3500000, expenses: 1850000 },
-    { month: "Sep", revenue: 3800000, expenses: 2000000 },
-    { month: "Oct", revenue: 4500000, expenses: 2100000 },
-  ]
+interface Props {
+  data: MonthlyTotal[]
+  isLoading?: boolean
+}
+
+export function FinancialTrendsCard({ data, isLoading }: Props) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Monthly Financial Trends</CardTitle>
+        <CardTitle>Evolução Mensal</CardTitle>
+        <p className="text-xs text-muted-foreground">
+          Valor total submetido vs aprovado nos últimos 12 meses
+        </p>
       </CardHeader>
       <CardContent className="p-0">
-        <FinancialAreaChart data={chartData} />
+        {isLoading ? (
+          <div className="flex h-52 items-end gap-2 px-4 pb-4">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <Skeleton
+                key={i}
+                className="flex-1 rounded-sm"
+                style={{ height: `${30 + Math.random() * 60}%` }}
+              />
+            ))}
+          </div>
+        ) : (
+          <FinancialAreaChart data={data} />
+        )}
       </CardContent>
     </Card>
   )

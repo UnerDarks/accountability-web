@@ -1,39 +1,50 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { RecentEntriesTable } from "../table/recent-entries-table";
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { ArrowUpRight } from "lucide-react"
+import { RecentAccountability } from "../../model/DashboardModel"
+import { RecentEntriesTable } from "../table/recent-entries-table"
 
-export function RecentEntriesCard() {
-    return (
-        <Card className="flex h-full flex-col">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Recent Account Entries</CardTitle>
+interface Props {
+  entries: RecentAccountability[]
+  isLoading?: boolean
+}
 
-              <Button variant="ghost" size="sm">
-                View all
-              </Button>
-            </CardHeader>
+export function RecentEntriesCard({ entries, isLoading }: Props) {
+  return (
+    <Card className="flex h-full flex-col">
+      <CardHeader className="flex flex-row items-center justify-between">
+        <CardTitle>Prestações Recentes</CardTitle>
 
-            <CardContent className="flex-1 overflow-hidden p-0">
-              <div className="w-full overflow-x-auto">
-                <RecentEntriesTable />
-              </div>
-            </CardContent>
-            <CardFooter className="flex items-center justify-between border-t pt-4">
-              <p className="text-s, text-muted-foreground">
-                Showing <span className="font-medium">1-4</span> of{" "}
-                <span className="font-medium">42</span> entries
-              </p>
+        <Button variant="ghost" size="sm" className="gap-1 text-xs" asChild>
+          <Link href="/app/accountability">
+            Ver todas
+            <ArrowUpRight className="size-3.5" />
+          </Link>
+        </Button>
+      </CardHeader>
 
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm">
-                  Previous
-                </Button>
+      <CardContent className="flex-1 overflow-hidden p-0">
+        <div className="w-full overflow-x-auto">
+          <RecentEntriesTable entries={entries} isLoading={isLoading} />
+        </div>
+      </CardContent>
 
-                <Button variant="outline" size="sm">
-                  Next
-                </Button>
-              </div>
-            </CardFooter>
-          </Card>
-    );
+      {!isLoading && entries.length > 0 && (
+        <CardFooter className="border-t pt-3">
+          <p className="text-xs text-muted-foreground">
+            Exibindo as{" "}
+            <span className="font-medium text-foreground">{entries.length}</span>{" "}
+            prestações mais recentes
+          </p>
+        </CardFooter>
+      )}
+    </Card>
+  )
 }

@@ -1,40 +1,36 @@
 import {
-    ChartConfig,
+  ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
-import { compactNumber } from "@/utils/compact-number"
+import { compactCurrency } from "@/utils/compact-currency"
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import { MonthlyTotal } from "../../model/DashboardModel"
 
 interface Props {
-    data: Object[];
+  data: MonthlyTotal[]
 }
 
-export function FinancialAreaChart({ data }: Props) {
-  const config = {
-    revenue: {
-      label: "Revenue",
-      color: "var(--chart-1)",
-    },
-    expenses: {
-      label: "Expense",
-      color: "var(--chart-2)",
-    },
-  } satisfies ChartConfig;
+const config = {
+  total: {
+    label: "Total submetido",
+    color: "var(--chart-1)",
+  },
+  approved: {
+    label: "Aprovado",
+    color: "var(--chart-2)",
+  },
+} satisfies ChartConfig
 
+export function FinancialAreaChart({ data }: Props) {
   return (
     <ChartContainer config={config}>
       <AreaChart
         accessibilityLayer
         data={data}
-        margin={{
-          left: 10,
-          right: 10,
-          top: 10,
-        }}
+        margin={{ left: 10, right: 10, top: 10 }}
       >
-        {/* Linhas seccionadas */}
         <CartesianGrid
           vertical={false}
           strokeDasharray="4 4"
@@ -42,7 +38,6 @@ export function FinancialAreaChart({ data }: Props) {
           strokeOpacity={0.6}
         />
 
-        {/* eixo X */}
         <XAxis
           dataKey="month"
           tickLine={false}
@@ -50,12 +45,11 @@ export function FinancialAreaChart({ data }: Props) {
           tickMargin={10}
         />
 
-        {/* eixo Y na esquerda */}
         <YAxis
           tickLine={false}
           axisLine={false}
           tickMargin={10}
-          tickFormatter={compactNumber}
+          tickFormatter={(v) => compactCurrency(v)}
         />
 
         <ChartTooltip
@@ -64,53 +58,34 @@ export function FinancialAreaChart({ data }: Props) {
         />
 
         <defs>
-          <linearGradient id="fillRevenue" x1="0" y1="0" x2="0" y2="1">
-            <stop
-              offset="5%"
-              stopColor="var(--color-revenue)"
-              stopOpacity={0.8}
-            />
-            <stop
-              offset="95%"
-              stopColor="var(--color-revenue)"
-              stopOpacity={0.1}
-            />
+          <linearGradient id="fillTotal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%"  stopColor="var(--color-total)"    stopOpacity={0.8} />
+            <stop offset="95%" stopColor="var(--color-total)"    stopOpacity={0.1} />
           </linearGradient>
-
-          <linearGradient id="fillExpenses" x1="0" y1="0" x2="0" y2="1">
-            <stop
-              offset="5%"
-              stopColor="var(--color-expenses)"
-              stopOpacity={0.8}
-            />
-            <stop
-              offset="95%"
-              stopColor="var(--color-expenses)"
-              stopOpacity={0.1}
-            />
+          <linearGradient id="fillApproved" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%"  stopColor="var(--color-approved)" stopOpacity={0.8} />
+            <stop offset="95%" stopColor="var(--color-approved)" stopOpacity={0.1} />
           </linearGradient>
         </defs>
 
         <Area
-          dataKey="expenses"
+          dataKey="approved"
           type="monotone"
-          fill="url(#fillExpenses)"
-          stroke="var(--color-expenses)"
+          fill="url(#fillApproved)"
+          stroke="var(--color-approved)"
           fillOpacity={0.4}
           strokeWidth={2}
           dot={{ r: 3, strokeWidth: 2 }}
-          stackId="a"
         />
 
         <Area
-          dataKey="revenue"
+          dataKey="total"
           type="monotone"
-          fill="url(#fillRevenue)"
-          stroke="var(--color-revenue)"
+          fill="url(#fillTotal)"
+          stroke="var(--color-total)"
           fillOpacity={0.4}
           strokeWidth={2}
-          dot={{ r: 3, strokeWidth: 2, fill: "var(--color-revenue)" }}
-          stackId="a"
+          dot={{ r: 3, strokeWidth: 2, fill: "var(--color-total)" }}
         />
       </AreaChart>
     </ChartContainer>
