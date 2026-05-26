@@ -177,7 +177,7 @@ function ApproveDialog({
               <Shield className="size-3.5" />
               Atribuir role (opcional)
             </Label>
-            <Select value={selectedRoleId} onValueChange={setSelectedRoleId}>
+            <Select value={selectedRoleId} onValueChange={(v) => v !== null && setSelectedRoleId(v)}>
               <SelectTrigger>
                 <SelectValue placeholder="Selecione uma role…" />
               </SelectTrigger>

@@ -22,11 +22,9 @@ export function RecentEntriesCard({ entries, isLoading }: Props) {
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Prestações Recentes</CardTitle>
 
-        <Button variant="ghost" size="sm" className="gap-1 text-xs" asChild>
-          <Link href="/app/accountability">
-            Ver todas
-            <ArrowUpRight className="size-3.5" />
-          </Link>
+        <Button variant="ghost" size="sm" className="gap-1 text-xs" render={<Link href="/app/accountability" />}>
+          Ver todas
+          <ArrowUpRight className="size-3.5" />
         </Button>
       </CardHeader>
 

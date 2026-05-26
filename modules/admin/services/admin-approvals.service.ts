@@ -5,7 +5,7 @@ import {
   RejectStepPayload,
 } from "@/modules/accountability-details/services/workflow.service"
 
-export { WorkflowInstanceResponse, ApproveStepPayload, RejectStepPayload }
+export type { WorkflowInstanceResponse, ApproveStepPayload, RejectStepPayload }
 
 export const AdminApprovalsService = {
   async getPending(): Promise<WorkflowInstanceResponse[]> {

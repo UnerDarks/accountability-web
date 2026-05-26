@@ -180,7 +180,7 @@ export default function AdminAuditPage() {
         </Select>
 
         {/* Entity type filter */}
-        <Select value={entityType} onValueChange={(v) => { setEntityType(v); resetPage() }}>
+        <Select value={entityType} onValueChange={(v) => { if (v !== null) { setEntityType(v); resetPage() } }}>
           <SelectTrigger className="w-[160px]">
             <SelectValue placeholder="Entidade" />
           </SelectTrigger>

@@ -133,7 +133,7 @@ export default function AnalysisPage() {
               />
             </div>
 
-            <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+            <Select value={selectedStatus} onValueChange={(v) => v !== null && setSelectedStatus(v as AccountabilityStatus | "all")}>
               <SelectTrigger className="w-48">
                 <SelectValue>{selectedLabel}</SelectValue>
               </SelectTrigger>

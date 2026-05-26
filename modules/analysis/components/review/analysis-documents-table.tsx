@@ -243,7 +243,7 @@ export function AnalysisDocumentsTable({ documents, isLoading, onSelectDoc, onAd
             className="h-8 pl-8 text-sm"
           />
         </div>
-        <Select value={typeFilter} onValueChange={v => { setTypeFilter(v); setPage(0) }}>
+        <Select value={typeFilter} onValueChange={v => { if (v !== null) { setTypeFilter(v); setPage(0) } }}>
           <SelectTrigger className="h-8 w-36 text-xs">
             <SelectValue placeholder="Tipo" />
           </SelectTrigger>

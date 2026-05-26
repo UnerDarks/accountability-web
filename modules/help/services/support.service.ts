@@ -10,7 +10,7 @@ export type TicketCategory =
   | "ACCESS"
   | "OTHER"
 
-export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED"
+export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
 
 export type CreateTicketPayload = {
   subject: string
@@ -55,7 +55,17 @@ export type ChatMessage = {
   createdAt: string
 }
 
+export type ChatHistory = {
+  role: "user" | "assistant"
+  content: string
+}
+
 export const SupportService = {
+  async chat(message: string, history: ChatHistory[]): Promise<{ reply: string }> {
+    const { data } = await api.post<{ reply: string }>("/support/ai/chat", { message, history })
+    return data
+  },
+
   async createTicket(payload: CreateTicketPayload): Promise<TicketRecord> {
     const { data } = await api.post<TicketRecord>("/support/tickets", payload)
     return data

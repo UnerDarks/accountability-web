@@ -10,10 +10,13 @@ export type AccountabilityModel = {
   status: AccountabilityStatus
   totalAmount: number
   documentCount: number
-  startDate: number   
-  endDate: number     
-  createdAt: number   
-  updatedAt: number   
+  startDate: number
+  endDate: number
+  createdAt: number
+  updatedAt: number
+  projectId?: string
+  projectName?: string
+  responsibleName?: string
 }
 
 // Corresponde exatamente aos valores do backend (AccountabilityStatus enum)

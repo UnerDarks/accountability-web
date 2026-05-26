@@ -92,4 +92,12 @@ export const AccountabilityService = {
     const { data } = await api.put<AccountabilityApiResponse>(`/accountabilities/${id}`, body)
     return toModel(data)
   },
+
+  async submit(id: string): Promise<void> {
+    await api.post(`/accountabilities/${id}/submit`)
+  },
+
+  async linkDocumentToReportLine(documentId: string, reportLineId: string): Promise<void> {
+    await api.post(`/accountabilities/documents/${documentId}/mark-matched`, { reportLineId })
+  },
 }

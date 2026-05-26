@@ -152,7 +152,7 @@ const selectedStatusLabel =
               <div className="flex flex-wrap items-center gap-2">
                 <Select
                   value={selectedStatus}
-                  onValueChange={setSelectedStatus}
+                  onValueChange={(v) => v !== null && setSelectedStatus(v as AccountabilityStatus | "all")}
                 >
                   <SelectTrigger className="w-48">
                     <SelectValue>

@@ -10,7 +10,7 @@ export const AccountabilitySettingsService = {
     return data
   },
 
-  async updateDocumentSettings(id: string, payload: DocumentSettingsModel): Promise<DocumentSettingsModel> {
+  async updateDocumentSettings(id: string, payload: Partial<DocumentSettingsModel>): Promise<DocumentSettingsModel> {
     const { data } = await api.put<DocumentSettingsModel>(`/accountabilities/${id}/settings/documents`, payload)
     return data
   },
@@ -21,7 +21,7 @@ export const AccountabilitySettingsService = {
     return data
   },
 
-  async updateValidationSettings(id: string, payload: ValidationSettingsModel): Promise<ValidationSettingsModel> {
+  async updateValidationSettings(id: string, payload: Partial<ValidationSettingsModel>): Promise<ValidationSettingsModel> {
     const { data } = await api.put<ValidationSettingsModel>(`/accountabilities/${id}/settings/validations`, payload)
     return data
   },
@@ -32,7 +32,7 @@ export const AccountabilitySettingsService = {
     return data
   },
 
-  async updateNotificationSettings(id: string, payload: NotificationSettingsModel): Promise<NotificationSettingsModel> {
+  async updateNotificationSettings(id: string, payload: Partial<NotificationSettingsModel>): Promise<NotificationSettingsModel> {
     const { data } = await api.put<NotificationSettingsModel>(`/accountabilities/${id}/settings/notifications`, payload)
     return data
   },

@@ -154,11 +154,9 @@ export default function DashboardPage() {
             Atualizar
           </Button>
 
-          <Button size="sm" className="gap-2" asChild>
-            <Link href="/app/accountability">
-              <FileText className="size-4" />
-              Nova Prestação
-            </Link>
+          <Button size="sm" className="gap-2" render={<Link href="/app/accountability" />}>
+            <FileText className="size-4" />
+            Nova Prestação
           </Button>
         </div>
       </div>

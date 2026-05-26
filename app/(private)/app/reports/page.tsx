@@ -25,7 +25,7 @@ import {
 import {
   TrendingUp, TrendingDown, FileText, CheckCircle2, XCircle,
   Clock, DollarSign, Download, Search, Filter, ChevronLeft,
-  ChevronRight, AlertTriangle, BarChart3, ArrowUpRight, Users,
+  ChevronRight, AlertTriangle, BarChart3, ArrowUpRight, Users, Printer,
 } from "lucide-react"
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
@@ -34,6 +34,7 @@ import {
   Period, PERIOD_LABELS, filterByPeriod, calcKPIs,
   buildMonthlyData, buildStatusData, buildTypeData,
   buildUserData, buildPriorityData, exportCSV, STATUS_META,
+  getPreviousPeriodItems, calcTrend,
 } from "@/modules/reports/utils/aggregations"
 import { formatCurrency } from "@/utils/format-currency"
 import { compactCurrency } from "@/utils/compact-currency"
@@ -125,6 +126,7 @@ export default function ReportsPage() {
 
   // ── Filters ──
   const [period,     setPeriod]     = useState<Period>("6m")
+  const [yearFilter, setYearFilter] = useState<string>("all")
   const [typeFilter, setTypeFilter] = useState<string>("all")
   const [statusFilter, setStatus]   = useState<string>("all")
   const [userFilter,   setUser]     = useState<string>("all")
@@ -138,6 +140,10 @@ export default function ReportsPage() {
 
   const filtered = useMemo(() => {
     let items = periodFiltered
+    if (yearFilter !== "all") items = items.filter((a) => {
+      const d = new Date(a.startDate || a.createdAt)
+      return d.getFullYear().toString() === yearFilter
+    })
     if (typeFilter !== "all") items = items.filter((a) => a.type === typeFilter)
     if (statusFilter !== "all") items = items.filter((a) => a.status === statusFilter)
     if (userFilter !== "all") items = items.filter((a) => a.username === userFilter)
@@ -156,7 +162,7 @@ export default function ReportsPage() {
         ? (av < bv ? -1 : av > bv ? 1 : 0)
         : (av > bv ? -1 : av < bv ? 1 : 0)
     })
-  }, [periodFiltered, typeFilter, statusFilter, userFilter, search, sortBy, sortDir])
+  }, [periodFiltered, yearFilter, typeFilter, statusFilter, userFilter, search, sortBy, sortDir])
 
   const kpis         = useMemo(() => calcKPIs(filtered), [filtered])
   const monthlyData  = useMemo(() => buildMonthlyData(periodFiltered, period), [periodFiltered, period])
@@ -165,7 +171,15 @@ export default function ReportsPage() {
   const userData     = useMemo(() => buildUserData(filtered), [filtered])
   const priorityData = useMemo(() => buildPriorityData(filtered), [filtered])
 
+  // ── Previous period (for trend comparison) ──
+  const prevFiltered = useMemo(() => getPreviousPeriodItems(raw, period), [raw, period])
+  const prevKpis     = useMemo(() => calcKPIs(prevFiltered), [prevFiltered])
+
   const uniqueUsers  = useMemo(() => [...new Set(raw.map((a) => a.username))].sort(), [raw])
+  const uniqueYears  = useMemo(() => {
+    const years = raw.map((a) => new Date(a.startDate || a.createdAt).getFullYear())
+    return [...new Set(years)].sort((a, b) => b - a)
+  }, [raw])
 
   // ── Pagination ──
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
@@ -177,11 +191,11 @@ export default function ReportsPage() {
   }
 
   function resetFilters() {
-    setTypeFilter("all"); setStatus("all"); setUser("all")
+    setYearFilter("all"); setTypeFilter("all"); setStatus("all"); setUser("all")
     setSearch(""); setPage(1)
   }
 
-  const hasFilters = typeFilter !== "all" || statusFilter !== "all" || userFilter !== "all" || !!search
+  const hasFilters = yearFilter !== "all" || typeFilter !== "all" || statusFilter !== "all" || userFilter !== "all" || !!search
 
   // ── Chart configs ──
   const areaConfig = {
@@ -209,16 +223,27 @@ export default function ReportsPage() {
             Análise completa das prestações de contas — valores, status, tendências e responsáveis.
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-2 shrink-0"
-          disabled={filtered.length === 0}
-          onClick={() => exportCSV(filtered)}
-        >
-          <Download className="size-4" />
-          Exportar CSV
-        </Button>
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-2"
+            onClick={() => window.print()}
+          >
+            <Printer className="size-4" />
+            Imprimir
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-2"
+            disabled={filtered.length === 0}
+            onClick={() => exportCSV(filtered)}
+          >
+            <Download className="size-4" />
+            Exportar CSV
+          </Button>
+        </div>
       </div>
 
       {/* ── Filters ── */}
@@ -238,6 +263,21 @@ export default function ReportsPage() {
                 ))}
               </SelectContent>
             </Select>
+
+            {/* Year */}
+            {uniqueYears.length > 1 && (
+              <Select value={yearFilter} onValueChange={(v) => { if (v !== null) { setYearFilter(v); setPage(1) } }}>
+                <SelectTrigger className="w-28 h-8 text-xs">
+                  <SelectValue placeholder="Ano" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all" className="text-xs">Todos os anos</SelectItem>
+                  {uniqueYears.map((y) => (
+                    <SelectItem key={y} value={y.toString()} className="text-xs">{y}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
 
             {/* Type */}
             <Select value={typeFilter} onValueChange={(v) => { setTypeFilter(v || ""); setPage(1) }}>
@@ -306,12 +346,23 @@ export default function ReportsPage() {
 
       {/* ── KPIs ── */}
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <KpiCard label="Total"          value={kpis.total}                                   icon={FileText}     loading={isLoading} />
-        <KpiCard label="Valor total"    value={isLoading ? "—" : compactCurrency(kpis.totalValue)} icon={DollarSign}   color="blue"  loading={isLoading} />
-        <KpiCard label="Aprovadas"      value={kpis.approved} sub={`${kpis.approvalRate.toFixed(0)}% de aprovação`} icon={CheckCircle2} color="green" loading={isLoading} />
-        <KpiCard label="Pendentes"      value={kpis.pending}                                  icon={Clock}        color="amber" loading={isLoading} />
-        <KpiCard label="Rejeitadas"     value={kpis.rejected}                                 icon={XCircle}      color="red"   loading={isLoading} />
-        <KpiCard label="Valor médio"    value={isLoading ? "—" : compactCurrency(kpis.avgValue)}   icon={BarChart3}    loading={isLoading} />
+        <KpiCard label="Total"       value={kpis.total}
+          trend={period !== "all" ? { value: calcTrend(kpis.total, prevKpis.total) ?? 0, label: "vs período ant." } : undefined}
+          icon={FileText} loading={isLoading} />
+        <KpiCard label="Valor total" value={isLoading ? "—" : compactCurrency(kpis.totalValue)}
+          trend={period !== "all" ? { value: calcTrend(kpis.totalValue, prevKpis.totalValue) ?? 0, label: "vs período ant." } : undefined}
+          icon={DollarSign} color="blue" loading={isLoading} />
+        <KpiCard label="Aprovadas"   value={kpis.approved} sub={`${kpis.approvalRate.toFixed(0)}% de aprovação`}
+          trend={period !== "all" ? { value: calcTrend(kpis.approved, prevKpis.approved) ?? 0, label: "vs período ant." } : undefined}
+          icon={CheckCircle2} color="green" loading={isLoading} />
+        <KpiCard label="Pendentes"   value={kpis.pending}
+          icon={Clock} color="amber" loading={isLoading} />
+        <KpiCard label="Rejeitadas"  value={kpis.rejected}
+          trend={period !== "all" ? { value: calcTrend(kpis.rejected, prevKpis.rejected) ?? 0, label: "vs período ant." } : undefined}
+          icon={XCircle} color="red" loading={isLoading} />
+        <KpiCard label="Valor médio" value={isLoading ? "—" : compactCurrency(kpis.avgValue)}
+          trend={period !== "all" ? { value: calcTrend(kpis.avgValue, prevKpis.avgValue) ?? 0, label: "vs período ant." } : undefined}
+          icon={BarChart3} loading={isLoading} />
       </div>
 
       {/* ── Charts row 1: Area + Status donut ── */}
@@ -474,7 +525,7 @@ export default function ReportsPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-0.5">
                         <span className="text-xs font-medium truncate">{u.username}</span>
-                        <span className="text-xs text-muted-foreground ml-2 shrink-0">{compactNumber(u.value)}</span>
+                        <span className="text-xs text-muted-foreground ml-2 shrink-0">{compactCurrency(u.value)}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
@@ -568,8 +619,8 @@ export default function ReportsPage() {
                           <tr key={m.month} className="border-b hover:bg-muted/30 transition-colors">
                             <td className="px-4 py-2 font-medium capitalize">{m.month}</td>
                             <td className="px-4 py-2 text-right text-muted-foreground">{m.count}</td>
-                            <td className="px-4 py-2 text-right tabular-nums">{compactNumber(m.value)}</td>
-                            <td className="px-4 py-2 text-right tabular-nums text-green-600">{compactNumber(m.approved)}</td>
+                            <td className="px-4 py-2 text-right tabular-nums">{compactCurrency(m.value)}</td>
+                            <td className="px-4 py-2 text-right tabular-nums text-green-600">{compactCurrency(m.approved)}</td>
                             <td className="px-4 py-2 text-right">
                               <span className={cn(
                                 "font-medium",

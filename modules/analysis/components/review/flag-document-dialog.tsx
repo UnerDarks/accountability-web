@@ -69,7 +69,7 @@ export function FlagDocumentDialog({ document, open, onOpenChange, onSubmit, isP
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-xs">Tipo de problema *</Label>
-              <Select value={flagType} onValueChange={setFlagType}>
+              <Select value={flagType} onValueChange={(v) => v !== null && setFlagType(v)}>
                 <SelectTrigger className="h-9">
                   <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
@@ -83,7 +83,7 @@ export function FlagDocumentDialog({ document, open, onOpenChange, onSubmit, isP
 
             <div className="space-y-1.5">
               <Label className="text-xs">Severidade *</Label>
-              <Select value={serverty} onValueChange={setServerty}>
+              <Select value={serverty} onValueChange={(v) => v !== null && setServerty(v)}>
                 <SelectTrigger className="h-9">
                   <SelectValue />
                 </SelectTrigger>

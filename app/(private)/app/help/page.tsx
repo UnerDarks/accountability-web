@@ -11,6 +11,7 @@ import {
 import { OpenTicketDialog } from "@/modules/help/components/dialog/open-ticket/open-ticket-dialog"
 import { TicketCategory, TicketStatus, TicketPriority } from "@/modules/help/services/support.service"
 import { useMyTicketsQuery, useTicketStatsQuery } from "@/modules/help/hooks/use-support-queries"
+import { usePublishedArticlesQuery } from "@/modules/help/hooks/use-help-articles-queries"
 import {
   Plus,
   Ticket,
@@ -199,44 +200,6 @@ const TICKET_PRIORITY: Record<
   },
 }
 
-const FAQ_ITEMS = [
-  {
-    id: "1",
-    question: "Como solicito acesso a um módulo ou funcionalidade do sistema?",
-    answer:
-      'Abra um chamado do tipo "Acesso / Permissão" descrevendo qual módulo ou permissão você precisa e o motivo. Um analista de TI analisará a solicitação e, após aprovação do seu gestor, configurará o acesso em até 2 dias úteis.',
-  },
-  {
-    id: "2",
-    question: "Minha conta está bloqueada ou não consigo fazer login. O que faço?",
-    answer:
-      'Abra um chamado com prioridade Alta do tipo "Problema técnico". Informe seu e-mail corporativo e o horário aproximado em que o problema começou. A equipe de TI desbloqueará o acesso e redefinirá a senha se necessário. Para situações urgentes, use o contato direto pelo Teams ou telefone.',
-  },
-  {
-    id: "3",
-    question: "Como reporto lentidão ou instabilidade no sistema?",
-    answer:
-      'Abra um chamado do tipo "Problema técnico" com prioridade Alta. Descreva: o módulo afetado, horário aproximado do início, quantas pessoas estão sendo impactadas e o que tentou fazer. Prints de tela ou gravações ajudam muito no diagnóstico.',
-  },
-  {
-    id: "4",
-    question: "Posso solicitar instalação de um software ou ferramenta?",
-    answer:
-      'Sim. Abra um chamado do tipo "Solicitação" descrevendo o software, a versão necessária e a justificativa de uso. A TI avaliará a compatibilidade e segurança antes de aprovar. Softwares licenciados pela empresa são instalados sem custo adicional.',
-  },
-  {
-    id: "5",
-    question: "Qual o horário de atendimento da equipe de suporte?",
-    answer:
-      "O atendimento padrão é de segunda a sexta, das 08h às 18h. Para chamados urgentes fora desse horário, entre em contato pelo canal de emergência no Teams. Chamados abertos fora do horário serão atendidos no próximo dia útil, exceto urgentes.",
-  },
-  {
-    id: "6",
-    question: "Como acompanho o andamento do meu chamado?",
-    answer:
-      'Na seção "Meus Chamados" desta página você consegue ver o status de todos os seus chamados. Você também receberá notificações por e-mail a cada atualização. Caso precise de mais informações, cite o número do protocolo ao entrar em contato.',
-  },
-]
 
 /* ───────────────────────────── component ───────────────────────────── */
 
@@ -247,6 +210,7 @@ export default function HelpPage() {
   const router = useRouter()
   const { data: stats, isLoading: statsLoading } = useTicketStatsQuery()
   const { data: tickets, isLoading: ticketsLoading } = useMyTicketsQuery()
+  const { data: articles = [], isLoading: articlesLoading } = usePublishedArticlesQuery()
 
   function openWithCategory(category: TicketCategory) {
     setSelectedCategory(category)
@@ -468,25 +432,42 @@ export default function HelpPage() {
 
       {/* ── Bottom Row: FAQ + Contact + SLA ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
-        {/* FAQ */}
+        {/* FAQ / Artigos */}
         <div className="rounded-xl border border-border bg-card shadow-sm">
           <div className="flex items-center gap-2 border-b border-border px-5 py-4">
             <BookOpen size={15} className="text-muted-foreground" />
-            <h2 className="text-sm font-medium">Perguntas frequentes</h2>
+            <h2 className="text-sm font-medium">Base de conhecimento</h2>
           </div>
           <div className="px-5">
-            <Accordion type="single" collapsible className="w-full">
-              {FAQ_ITEMS.map((item) => (
-                <AccordionItem key={item.id} value={item.id}>
-                  <AccordionTrigger className="py-4 text-left text-sm font-normal hover:no-underline">
-                    {item.question}
-                  </AccordionTrigger>
-                  <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
-                    {item.answer}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+            {articlesLoading && (
+              <div className="space-y-1 py-2">
+                {[1,2,3].map((i) => (
+                  <div key={i} className="py-4 border-b border-border last:border-0">
+                    <Skeleton className="h-4 w-3/4" />
+                  </div>
+                ))}
+              </div>
+            )}
+            {!articlesLoading && articles.length === 0 && (
+              <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
+                <BookOpen size={22} className="text-muted-foreground/40" />
+                <p className="text-sm text-muted-foreground">Nenhum artigo disponível ainda.</p>
+              </div>
+            )}
+            {!articlesLoading && articles.length > 0 && (
+              <Accordion multiple={false} className="w-full">
+                {articles.map((article) => (
+                  <AccordionItem key={article.id} value={article.id}>
+                    <AccordionTrigger className="py-4 text-left text-sm font-normal hover:no-underline">
+                      {article.title}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-sm leading-relaxed text-muted-foreground whitespace-pre-line">
+                      {article.content}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            )}
           </div>
           <div className="border-t border-border px-5 py-3.5">
             <p className="text-xs text-muted-foreground">

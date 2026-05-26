@@ -1,7 +1,7 @@
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
-import { UserModel, UserRole } from "../../model/UserModel"
+import { UserModel } from "../../model/UserModel"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -16,19 +16,20 @@ import { cn } from "@/lib/utils"
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
-export function RoleBadge({ role }: { role: UserRole }) {
+export function RoleBadge({ roles }: { roles: string[] }) {
+  const isAdmin = roles?.includes("ADMIN")
   return (
     <Badge
       variant="outline"
       className={cn(
         "gap-1 text-[11px] font-medium",
-        role === "ADMIN"
+        isAdmin
           ? "border-violet-400 bg-violet-50 text-violet-700 dark:bg-violet-950/30 dark:text-violet-400"
           : "border-slate-300 bg-slate-50 text-slate-600 dark:bg-slate-900/30 dark:text-slate-400",
       )}
     >
-      {role === "ADMIN" ? <Crown className="size-3" /> : <User className="size-3" />}
-      {role === "ADMIN" ? "Admin" : "Usuário"}
+      {isAdmin ? <Crown className="size-3" /> : <User className="size-3" />}
+      {isAdmin ? "Admin" : "Usuário"}
     </Badge>
   )
 }
@@ -76,15 +77,8 @@ function ActionsCell({ user, onEdit, onChangeRole, onDelete }: ActionsCellProps)
   return (
     <div className="flex justify-end">
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <MoreHorizontal className="size-4" />
-          </Button>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-8" onClick={(e) => e.stopPropagation()} />}>
+          <MoreHorizontal className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">
           <DropdownMenuItem
@@ -98,7 +92,7 @@ function ActionsCell({ user, onEdit, onChangeRole, onDelete }: ActionsCellProps)
             onClick={(e) => { e.stopPropagation(); onChangeRole(user) }}
             className="gap-2"
           >
-            {user.role === "ADMIN" ? (
+            {user.roles?.includes("ADMIN") ? (
               <><User className="size-4" /> Rebaixar para Usuário</>
             ) : (
               <><Crown className="size-4" /> Promover a Admin</>
@@ -154,8 +148,8 @@ export function buildUsersColumns(
     {
       accessorKey: "role",
       header: "Papel",
-      cell: ({ row }) => <RoleBadge role={row.original.role} />,
-      filterFn: (row, _id, value) => row.original.role === value,
+      cell: ({ row }) => <RoleBadge roles={row.original.roles} />,
+      filterFn: (row, _id, value) => row.original.roles?.includes(value) ?? false,
     },
     {
       id: "actions",

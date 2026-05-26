@@ -18,6 +18,7 @@ import {
   FileSpreadsheet,
   FileText,
   Info,
+  Link2,
   Trash2,
 } from "lucide-react"
 import { FaFilePdf } from "react-icons/fa6"
@@ -57,14 +58,18 @@ const TYPE_STYLES: Record<DocumentType, string> = {
     "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-50",
   BANK_STATEMENT:
     "bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-50",
+  SUPPORTING_DOCUMENT:
+    "bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-50",
 }
 
 export function createFilesColumns({
   onView,
   onDelete,
+  onLinkToReport,
 }: {
   onView: (file: FileRecord) => void
   onDelete: (file: FileRecord) => void
+  onLinkToReport?: (file: FileRecord) => void
 }): ColumnDef<FileRecord>[] {
   return [
     {
@@ -80,19 +85,37 @@ export function createFilesColumns({
           </span>
 
           {!row.original.hasDocument && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="flex cursor-default items-center justify-center rounded p-0.5 text-amber-500 transition-colors hover:bg-amber-50">
+            row.original.documentType === "NOTA_FISCAL" && onLinkToReport ? (
+              <Tooltip>
+                <TooltipTrigger
+                  type="button"
+                  onClick={() => onLinkToReport(row.original)}
+                  className="flex cursor-pointer items-center justify-center rounded p-0.5 text-amber-500 transition-colors hover:bg-amber-50 hover:text-amber-600"
+                >
+                  <Link2 className="h-3.5 w-3.5" />
+                </TooltipTrigger>
+                <TooltipContent
+                  side="top"
+                  className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700 shadow-sm"
+                >
+                  Não consta no relatório — clique para vincular
+                </TooltipContent>
+              </Tooltip>
+            ) : (
+              <Tooltip>
+                <TooltipTrigger
+                  className="flex cursor-default items-center justify-center rounded p-0.5 text-amber-500 transition-colors hover:bg-amber-50"
+                >
                   <Info className="h-3.5 w-3.5" />
-                </div>
-              </TooltipTrigger>
-              <TooltipContent
-                side="top"
-                className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700 shadow-sm"
-              >
-                Documento não consta no relatório
-              </TooltipContent>
-            </Tooltip>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="top"
+                  className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700 shadow-sm"
+                >
+                  Documento não consta no relatório
+                </TooltipContent>
+              </Tooltip>
+            )
           )}
         </div>
       ),
@@ -143,15 +166,8 @@ export function createFilesColumns({
       cell: ({ row }) => (
         <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
           <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-muted"
-                onClick={() => onView(row.original)}
-              >
-                <Eye className="h-3.5 w-3.5" />
-              </Button>
+            <TooltipTrigger render={<Button size="icon" variant="ghost" className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-muted" onClick={() => onView(row.original)} />}>
+              <Eye className="h-3.5 w-3.5" />
             </TooltipTrigger>
             <TooltipContent side="top" className="text-xs">
               Visualizar
@@ -159,15 +175,8 @@ export function createFilesColumns({
           </Tooltip>
 
           <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-7 w-7 text-muted-foreground hover:text-red-500 hover:bg-red-50"
-                onClick={() => onDelete(row.original)}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
+            <TooltipTrigger render={<Button size="icon" variant="ghost" className="h-7 w-7 text-muted-foreground hover:text-red-500 hover:bg-red-50" onClick={() => onDelete(row.original)} />}>
+              <Trash2 className="h-3.5 w-3.5" />
             </TooltipTrigger>
             <TooltipContent side="top" className="text-xs">
               Excluir

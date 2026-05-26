@@ -2,16 +2,22 @@ import { AccountabilityModel } from "@/modules/accountability/model/Accountabili
 import { useEffect, useState } from "react"
 
 const MOCK_INITIAL: AccountabilityModel = {
+  id: "",
+  userId: "",
+  username: "",
   code: "ACC-2024-0042",
   title: "Viagem corporativa — São Paulo",
   description: "Despesas referentes à viagem de negócios realizada em março de 2024.",
-  responsible: "Guilherme Soares",
+  responsibleName: "Guilherme Soares",
   type: "travel",
   priority: "high",
-  status: "in_progress",
+  status: "DRAFT",
   totalAmount: 15000,
+  documentCount: 0,
   startDate: new Date("2024-03-01").getTime(),
   endDate: new Date("2024-03-31").getTime(),
+  createdAt: 0,
+  updatedAt: 0,
 }
 
 export function useGeneralSettings(serverData?: AccountabilityModel) {

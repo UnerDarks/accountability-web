@@ -15,13 +15,15 @@ export const createAccountabilitySchema = z
       .max(150, "Título deve ter no máximo 150 caracteres"),
     description: z.string().max(500, "Descrição deve ter no máximo 500 caracteres").optional(),
     type: z.enum(["MONTHLY", "QUARTERLY", "ANNUAL", "EXTRAORDINARY"], {
-      required_error: "Selecione o tipo",
+      error: "Selecione o tipo",
     }),
     priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"], {
-      required_error: "Selecione a prioridade",
+      error: "Selecione a prioridade",
     }),
     startDate: z.string().min(1, "Data de início obrigatória"),
     endDate: z.string().min(1, "Data de fim obrigatória"),
+    projectId: z.string().optional(),
+    responsibleName: z.string().max(150).optional(),
     reportFile: z
       .instanceof(File, { message: "Relatório é obrigatório" })
       .refine((f) => f.size > 0, "Selecione um arquivo")

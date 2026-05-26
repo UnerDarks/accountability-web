@@ -5,8 +5,6 @@ import { files as initialFiles } from "../constant/files"
 import { folders as initialFoldersConst } from "../constant/folder"
 import { FileRecord } from "../types/Files"
 import { UploadFile } from "../types/upload-file"
-import { formatBytes } from "@/utils/format-bytes"
-import { formatDate } from "@/utils/format-date"
 
 export type FolderRecord = {
   id: string
@@ -25,10 +23,12 @@ export function useDocuments() {
     const newFiles: FileRecord[] = uploadFiles.map((uf) => ({
       id: crypto.randomUUID(),
       name: uf.file.name,
-      type: uf.file.name.split(".").pop()?.toUpperCase() ?? "FILE",
-      size: formatBytes(uf.file.size),
-      date: formatDate(Date.now()),
+      documentType: "SUPPORTING_DOCUMENT",
+      mimeType: uf.file.type || "application/octet-stream",
+      size: uf.file.size,
+      fileUrl: "",
       folderId,
+      hasDocument: false,
     }))
     setFiles((prev) => [...prev, ...newFiles])
   }

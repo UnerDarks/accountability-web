@@ -162,8 +162,8 @@ export function GeneralTab({ values, setField }: Props) {
           description="Pessoa responsável pela prestação"
         >
           <UserAutocomplete
-            value={values.responsible}
-            onChange={(v) => setField("responsible", v)}
+            value={values.responsibleName ?? ""}
+            onChange={(v) => setField("responsibleName", v as string)}
             users={MOCK_USERS}
             onSearch={(q) => {
               // TODO: buscar usuários na API com query debounced

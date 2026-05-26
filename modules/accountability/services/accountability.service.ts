@@ -7,6 +7,8 @@ export type CreateAccountabilityPayload = {
   priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT"
   startDate: string // ISO date "YYYY-MM-DD"
   endDate: string
+  projectId?: string
+  responsibleName?: string
 }
 
 export type AccountabilityApiResponse = {
@@ -20,6 +22,7 @@ export type AccountabilityApiResponse = {
   type: string
   priority: string
   totalAmount: number
+  documentCount?: number
   startDate: string
   endDate: string
   createdAt: string
