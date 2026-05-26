@@ -8,7 +8,6 @@ import { useCommentsQuery } from "../../hooks/queries/use-comments-query"
 import { useOverviewQuery } from "../../hooks/queries/use-overview-query"
 import { useReportDetailsQuery } from "../../hooks/queries/use-report-details-query"
 import { useAddComment } from "../../hooks/mutations/use-add-comment"
-import { UploadFile } from "../../types/upload-file"
 import { DocumentType } from "../../types/Files"
 import { AddFolderDialog } from "../dialog/add-folder/add-folder-dialog"
 import { UploadFilesDialog } from "../dialog/upload-files/upload-files-dialog"
@@ -55,12 +54,8 @@ export function AccountabilityPanel() {
   const [addFolderOpen, setAddFolderOpen] = useState(false)
   const [addFolderParentId, setAddFolderParentId] = useState<string | undefined>()
 
-  const { folders, addFiles, addFolder, getFolderCount } =
+  const { folders, uploadSingleFile, addFolder, getFolderCount } =
     useDocumentsApi(id)
-
-  function handleUpload(files: UploadFile[], folderId: string, documentType: DocumentType) {
-    addFiles(files, folderId, documentType)
-  }
 
   function handleAddFolder(label: string) {
     addFolder(label, addFolderParentId)
@@ -101,6 +96,7 @@ export function AccountabilityPanel() {
             accountabilityId={id}
             folders={folders}
             getFolderCount={getFolderCount}
+            reportDetails={reportDetails}
             onNewFile={() => setUploadOpen(true)}
             onAddRootFolder={openAddRootFolder}
             onAddSubfolder={openAddSubfolder}
@@ -131,14 +127,18 @@ export function AccountabilityPanel() {
           />
         )}
         {active === "approval" && status && (
-          <ApprovalTab accountabilityId={id} status={status} />
+          <ApprovalTab
+            accountabilityId={id}
+            status={status}
+            responsibleName={general.values.responsibleName}
+          />
         )}
       </div>
 
       <UploadFilesDialog
         open={uploadOpen}
         onOpenChange={setUploadOpen}
-        onUpload={handleUpload}
+        uploadFile={uploadSingleFile}
         folders={folders}
       />
 

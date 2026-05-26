@@ -392,12 +392,14 @@ export default function AnalysisDetailPage() {
 
         {activeTab === "reconciliation" && (
           <ReconciliationTab
+            accountabilityId={id}
             documents={documents}
             reportLines={reportLines}
             reconciliation={reconciliation}
             loadingDocs={loadingDocs}
             loadingReport={loadingReport}
             loadingReconciliation={loadingRecon}
+            canLink={isUnderReview}
           />
         )}
 

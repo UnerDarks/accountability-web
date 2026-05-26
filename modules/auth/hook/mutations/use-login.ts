@@ -51,6 +51,7 @@ export function useLogin() {
       if (refreshToken) setCookie(REFRESH_TOKEN_COOKIE, refreshToken)
 
       queryClient.setQueryData(authKeys.session(), data)
+      queryClient.invalidateQueries({ queryKey: authKeys.user() })
 
       // Redirect back to where the user came from, or default to dashboard
       const callbackUrl = searchParams.get("callbackUrl") ?? "/app/dashboard"

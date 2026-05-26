@@ -5,5 +5,5 @@ export type UserModel = {
   username: string
   email: string
   phone: string | null
-  role: UserRole
+  roles: string[]
 }

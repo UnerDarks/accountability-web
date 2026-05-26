@@ -33,8 +33,8 @@ export function UsersTab() {
   const handleChangeRole = useCallback((u: UserModel) => setRoleTarget(u),   [])
   const handleDelete     = useCallback((u: UserModel) => setDeleteTarget(u), [])
 
-  const adminCount  = users.filter((u) => u.role === "ADMIN").length
-  const memberCount = users.filter((u) => u.role !== "ADMIN").length
+  const adminCount  = users.filter((u) => u.roles?.includes("ADMIN")).length
+  const memberCount = users.filter((u) => !u.roles?.includes("ADMIN")).length
 
   return (
     <div className="flex flex-col gap-4">
@@ -57,7 +57,7 @@ export function UsersTab() {
               const Icon = tab.icon
               const count =
                 tab.value === "all" ? users.length
-                : users.filter((u) => u.role === tab.value).length
+                : users.filter((u) => u.roles?.includes(tab.value)).length
               return (
                 <button
                   key={tab.value}

@@ -65,19 +65,19 @@ api.interceptors.response.use(
     if (!axios.isAxiosError(error)) return Promise.reject(error)
 
     // DETECÇÃO GLOBAL DE FALHA ─────
-    if (!error.response) {
+    /* if (!error.response) {
       if (typeof window !== "undefined") {
         window.location.replace("/500")
       }
       return Promise.reject(error)
-    }
+    } */
 
-    if (error.response.status >= 500) {
+   /*  if (error.response.status >= 500) {
       if (typeof window !== "undefined") {
         window.location.replace("/500")
       }
       return Promise.reject(error)
-    }
+    } */
 
     const originalRequest = error.config as typeof error.config & {
       _retry?: boolean

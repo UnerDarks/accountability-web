@@ -36,6 +36,46 @@ export function filterByPeriod(items: AccountabilityModel[], period: Period): Ac
   })
 }
 
+/** Returns items from the equivalent previous period (for trend comparison). */
+export function getPreviousPeriodItems(items: AccountabilityModel[], period: Period): AccountabilityModel[] {
+  if (period === "all") return []
+  const now = new Date()
+  let from: Date, to: Date
+  switch (period) {
+    case "1m":
+      from = startOfMonth(subMonths(now, 1))
+      to   = endOfMonth(subMonths(now, 1))
+      break
+    case "3m":
+      from = startOfMonth(subMonths(now, 5))
+      to   = endOfMonth(subMonths(now, 3))
+      break
+    case "6m":
+      from = startOfMonth(subMonths(now, 11))
+      to   = endOfMonth(subMonths(now, 6))
+      break
+    case "1y":
+      from = startOfMonth(subYears(now, 2))
+      to   = endOfMonth(subYears(now, 1))
+      break
+    default:
+      return []
+  }
+  return items.filter((a) => {
+    const d = new Date(a.startDate || a.createdAt)
+    return isWithinInterval(d, { start: from, end: to })
+  })
+}
+
+/**
+ * Returns percentage change from previous to current.
+ * Returns null when previous is 0 (no meaningful comparison).
+ */
+export function calcTrend(current: number, previous: number): number | null {
+  if (previous === 0) return null
+  return ((current - previous) / previous) * 100
+}
+
 // ─── KPIs ─────────────────────────────────────────────────────────────────────
 
 export type KPIs = {

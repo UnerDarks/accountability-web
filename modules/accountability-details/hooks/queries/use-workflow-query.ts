@@ -3,6 +3,7 @@ import {
   WorkflowService,
   ApproveStepPayload,
   RejectStepPayload,
+  StartApprovalPayload,
 } from "../../services/workflow.service"
 import { accountabilityKeys } from "./query-keys"
 import { toast } from "sonner"
@@ -59,10 +60,26 @@ export function useRejectStepMutation(accountabilityId: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: workflowKeys.instance(accountabilityId) })
       qc.invalidateQueries({ queryKey: accountabilityKeys.general(accountabilityId) })
-      toast.success("Prestação rejeitada.")
+      toast.success("Prestação rejeitada. Retornando para análise.")
     },
     onError: () => {
       toast.error("Não foi possível rejeitar. Tente novamente.")
+    },
+  })
+}
+
+export function useStartApprovalMutation(accountabilityId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: StartApprovalPayload) =>
+      WorkflowService.startApproval(accountabilityId, payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: workflowKeys.instance(accountabilityId) })
+      qc.invalidateQueries({ queryKey: accountabilityKeys.general(accountabilityId) })
+      toast.success("Fluxo de aprovação iniciado.")
+    },
+    onError: () => {
+      toast.error("Não foi possível iniciar o fluxo de aprovação.")
     },
   })
 }

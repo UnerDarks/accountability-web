@@ -7,6 +7,7 @@ import type { AccountabilityModel } from "@/modules/accountability/model/Account
 import type { AccountabilityReportDetailsModel } from "@/modules/accountability-details/model/AccountabilityReportDetailsModel"
 import type { ReconciliationModel } from "../model/ReconciliationModel"
 import type { RiskScoreModel } from "../model/RiskScoreModel"
+import type { DocumentLinkModel } from "../model/DocumentLinkModel"
 
 export type AddFlagPayload = {
   flagType: string
@@ -117,6 +118,21 @@ export const AnalysisService = {
       (response.headers as Record<string, string>)["content-type"] ?? "application/octet-stream"
     const blob = new Blob([response.data], { type: contentType })
     return { blobUrl: URL.createObjectURL(blob), contentType }
+  },
+
+  // ── Document Links ─────────────────────────────────────────────────────────
+  async getDocumentLinks(accountabilityId: string): Promise<DocumentLinkModel[]> {
+    const { data } = await api.get<DocumentLinkModel[]>(`/accountabilities/${accountabilityId}/document-links`)
+    return data
+  },
+
+  async createDocumentLink(accountabilityId: string, payload: { notaFiscalId: string; receiptId: string; note?: string }): Promise<DocumentLinkModel> {
+    const { data } = await api.post<DocumentLinkModel>(`/accountabilities/${accountabilityId}/document-links`, payload)
+    return data
+  },
+
+  async deleteDocumentLink(accountabilityId: string, linkId: string): Promise<void> {
+    await api.delete(`/accountabilities/${accountabilityId}/document-links/${linkId}`)
   },
 
   // ── Notes ──────────────────────────────────────────────────────────────────

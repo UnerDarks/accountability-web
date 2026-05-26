@@ -45,7 +45,7 @@ export function middleware(request: NextRequest) {
 
   // 🔒 3. Bloquear acesso ao OTP se já validado
   if (pathname.startsWith("/auth/admin") && adminVerified) {
-    return NextResponse.redirect(new URL("/admin/dashboard", request.url))
+    return NextResponse.redirect(new URL("/admin/users", request.url))
   }
 
   // 4. Already logged in → block auth pages

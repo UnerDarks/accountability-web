@@ -4,8 +4,7 @@ import { useCallback } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useFoldersQuery } from "./queries/use-folders-query"
 import { useCreateFolder } from "./mutations/use-create-folder"
-import { useUploadFiles } from "./mutations/use-upload-files"
-import { UploadFile } from "../types/upload-file"
+import { FileService } from "../services/file.service"
 import { DocumentType } from "../types/Files"
 import { accountabilityKeys } from "./queries/query-keys"
 
@@ -20,7 +19,6 @@ export function useDocumentsApi(accountabilityId: string) {
   const folders = foldersQuery.data ?? []
 
   const createFolderMutation = useCreateFolder()
-  const uploadFilesMutation = useUploadFiles()
 
   // ─── Actions ─────────────────────────────────────────────────────────────
 
@@ -31,13 +29,17 @@ export function useDocumentsApi(accountabilityId: string) {
     [accountabilityId, createFolderMutation],
   )
 
-  const addFiles = useCallback(
-    (files: UploadFile[], folderId: string, documentType: DocumentType) => {
-      files.forEach((f) =>
-        uploadFilesMutation.mutate({ folderId, file: f.file, documentType }),
-      )
+  const uploadSingleFile = useCallback(
+    async (
+      file: File,
+      folderId: string,
+      documentType: DocumentType,
+      onProgress?: (percent: number) => void,
+    ) => {
+      await FileService.upload(folderId, file, documentType, onProgress)
+      queryClient.invalidateQueries({ queryKey: accountabilityKeys.files(folderId) })
     },
-    [uploadFilesMutation],
+    [queryClient],
   )
 
   /** Returns file count for a folder.
@@ -61,7 +63,7 @@ export function useDocumentsApi(accountabilityId: string) {
     folders,
     isLoadingFolders: foldersQuery.isLoading,
     addFolder,
-    addFiles,
+    uploadSingleFile,
     getFolderCount,
   }
 }

@@ -18,6 +18,7 @@ type DocumentApiResponse = {
   fileSize: number
   createdBy?: string
   createdAt: string
+  hasDocument: boolean
 }
 
 function toFileRecord(d: DocumentApiResponse): FileRecord {
@@ -31,6 +32,7 @@ function toFileRecord(d: DocumentApiResponse): FileRecord {
     folderId: d.folderId,
     createdAt: d.createdAt,
     uploadedBy: d.createdBy,
+    hasDocument: d.hasDocument ?? false,
   }
 }
 
@@ -42,7 +44,12 @@ export const FileService = {
     return data.map(toFileRecord)
   },
 
-  async upload(folderId: string, file: File, documentType: DocumentType): Promise<FileRecord> {
+  async upload(
+    folderId: string,
+    file: File,
+    documentType: DocumentType,
+    onProgress?: (percent: number) => void,
+  ): Promise<FileRecord> {
     const formData = new FormData()
     formData.append("file", file)
     formData.append("type", documentType)
@@ -50,7 +57,15 @@ export const FileService = {
     const { data } = await api.post<DocumentApiResponse>(
       `/accountabilities/folders/${folderId}/documents`,
       formData,
-      { headers: { "Content-Type": "multipart/form-data" } },
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: onProgress
+          ? (e) => {
+              const percent = e.total ? Math.round((e.loaded * 100) / e.total) : 0
+              onProgress(percent)
+            }
+          : undefined,
+      },
     )
     return toFileRecord(data)
   },

@@ -1,7 +1,6 @@
 "use client"
 
 import {
-  BellDot,
   ChevronDown,
   HelpCircle,
   LogOut,
@@ -9,7 +8,8 @@ import {
   Settings,
   User,
 } from "lucide-react"
-import Link from "next/link"
+import { NotificationBell } from "@/components/app/NotificationBell"
+import { useRouter } from "next/navigation"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -37,6 +37,7 @@ function getInitials(name: string) {
 export function HeaderApp() {
   const { data: me, isLoading } = useMeQuery()
   const { logout } = useLogout()
+  const router = useRouter()
 
   return (
     <header className="fixed top-0 left-58 right-0 flex h-14 items-center justify-between border-b bg-background px-6 z-50">
@@ -56,14 +57,10 @@ export function HeaderApp() {
 
       {/* RIGHT */}
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon">
-          <BellDot className="h-6 w-6" />
-        </Button>
+        <NotificationBell />
 
-        <Button variant="ghost" size="icon">
-          <Link href="/app/help">
-            <HelpCircle className="h-6 w-6" />
-          </Link>
+        <Button variant="ghost" size="icon" onClick={() => router.push("/app/help")}>
+          <HelpCircle className="h-5 w-5" />
         </Button>
 
         <DropdownMenu>
@@ -92,18 +89,20 @@ export function HeaderApp() {
 
             <DropdownMenuSeparator />
 
-            <DropdownMenuItem className="gap-2 cursor-pointer">
-              <Link href="/app/settings">
-                <User className="h-4 w-4 text-muted-foreground" />
-                Perfil
-              </Link>
+            <DropdownMenuItem
+              className="gap-2 cursor-pointer"
+              onClick={() => router.push("/app/settings")}
+            >
+              <User className="h-4 w-4 text-muted-foreground" />
+              Perfil
             </DropdownMenuItem>
 
-            <DropdownMenuItem className="gap-2 cursor-pointer">
-              <Link href="/app/settings">
-                <Settings className="h-4 w-4 text-muted-foreground" />
-                Configurações
-              </Link>
+            <DropdownMenuItem
+              className="gap-2 cursor-pointer"
+              onClick={() => router.push("/app/settings")}
+            >
+              <Settings className="h-4 w-4 text-muted-foreground" />
+              Configurações
             </DropdownMenuItem>
 
             <DropdownMenuSeparator />

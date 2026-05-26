@@ -2,8 +2,8 @@
 
 import { cn } from "@/lib/utils"
 import {
-  BarChart3, ClipboardCheck, FileText, Folder, Headphones,
-  LayoutDashboard, Settings, Tags, MonitorCog, Users, ScrollText, Plug,
+  BarChart3, ClipboardCheck, FileText, Folder, FolderKanban, Headphones,
+  LayoutDashboard, Settings, Tags, MonitorCog, Users, ScrollText, Plug, ShieldCheck,
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -14,6 +14,7 @@ import { Separator } from "@/components/ui/separator"
 const userNavItems = [
   { href: "/app/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/app/accountability", icon: FileText, label: "Prestações" },
+  { href: "/app/projects", icon: FolderKanban, label: "Projetos" },
   { href: "/app/documents", icon: Folder, label: "Documentos" },
   { href: "/app/analysis", icon: ClipboardCheck, label: "Análises" },
   { href: "/app/categories", icon: Tags, label: "Categorias" },
@@ -25,6 +26,7 @@ const userNavItems = [
 const adminNavItems = [
   { href: "/admin/help", icon: MonitorCog, label: "Chamados" },
   { href: "/admin/users", icon: Users, label: "Usuários" },
+  { href: "/admin/roles", icon: ShieldCheck, label: "Roles & Permissões" },
   { href: "/admin/audit", icon: ScrollText, label: "Auditoria" },
   { href: "/admin/integrations", icon: Plug, label: "Integrações" },
 ]
@@ -68,7 +70,7 @@ function NavLink({
 export function SidebarApp() {
   const pathname = usePathname()
   const { data: me } = useMeQuery()
-  const isAdmin = me?.role === "ADMIN"
+  const isAdmin = me?.roles?.includes("ADMIN") ?? false
 
   return (
     <aside className="fixed flex h-screen rounded-r-3xl w-58 flex-col border-r border-white/10 bg-[#111318] text-white">

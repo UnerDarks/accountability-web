@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { AnalysisService } from "../../services/analysis.service"
+import { toast } from "sonner"
 
 export const analysisKeys = {
   all: ["analysis"] as const,
@@ -12,6 +13,7 @@ export const analysisKeys = {
   verifiedDocs: (reviewId: string) => ["verified-docs", reviewId] as const,
   flags: (documentId: string) => ["flags", documentId] as const,
   notes: (reviewId: string) => ["review-notes", reviewId] as const,
+  documentLinks: (id: string) => [...analysisKeys.detail(id), "document-links"] as const,
 }
 
 export function useReviewAccountabilityQuery(id: string) {
@@ -98,5 +100,38 @@ export function useReviewNotesQuery(reviewId: string | undefined) {
     queryFn: () => AnalysisService.getNotes(reviewId!),
     enabled: !!reviewId,
     staleTime: 1000 * 30,
+  })
+}
+
+export function useDocumentLinksQuery(accountabilityId: string) {
+  return useQuery({
+    queryKey: analysisKeys.documentLinks(accountabilityId),
+    queryFn: () => AnalysisService.getDocumentLinks(accountabilityId),
+    staleTime: 1000 * 30,
+  })
+}
+
+export function useCreateDocumentLinkMutation(accountabilityId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: { notaFiscalId: string; receiptId: string; note?: string }) =>
+      AnalysisService.createDocumentLink(accountabilityId, payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: analysisKeys.documentLinks(accountabilityId) })
+      toast.success("Vínculo criado com sucesso")
+    },
+    onError: () => toast.error("Erro ao criar vínculo"),
+  })
+}
+
+export function useDeleteDocumentLinkMutation(accountabilityId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (linkId: string) => AnalysisService.deleteDocumentLink(accountabilityId, linkId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: analysisKeys.documentLinks(accountabilityId) })
+      toast.success("Vínculo removido")
+    },
+    onError: () => toast.error("Erro ao remover vínculo"),
   })
 }

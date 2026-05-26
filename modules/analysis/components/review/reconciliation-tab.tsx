@@ -1,6 +1,7 @@
 "use client"
 
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import type { DocumentReviewModel } from "@/modules/analysis/model/DocumentReviewModel"
@@ -13,9 +14,15 @@ import type {
 } from "@/modules/analysis/model/ReconciliationModel"
 import {
   AlertTriangle, CheckCircle2, ExternalLink,
-  FileText, Link2, Link2Off, Scale, XCircle,
+  FileText, Link2, Link2Off, Scale, Trash2, Plus,
 } from "lucide-react"
 import { useMemo, useState } from "react"
+import {
+  useDocumentLinksQuery,
+  useCreateDocumentLinkMutation,
+  useDeleteDocumentLinkMutation,
+} from "@/modules/analysis/hooks/queries/use-review-query"
+import { LinkDocumentsDialog } from "@/modules/analysis/components/dialog/link-documents-dialog"
 
 // ── Formatters ────────────────────────────────────────────────────────────────
 
@@ -61,26 +68,50 @@ type RecView = "supplier" | "document" | "nf_receipt"
 // ── Props ─────────────────────────────────────────────────────────────────────
 
 interface ReconciliationTabProps {
+  accountabilityId: string
   documents: DocumentReviewModel[]
   reportLines: AccountabilityReportDetailsModel[] | undefined
   reconciliation: ReconciliationModel | undefined
   loadingDocs: boolean
   loadingReport: boolean
   loadingReconciliation: boolean
+  canLink?: boolean
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export function ReconciliationTab({
+  accountabilityId,
   documents,
   reportLines,
   reconciliation,
   loadingDocs,
   loadingReport,
   loadingReconciliation,
+  canLink = false,
 }: ReconciliationTabProps) {
   const [view, setView] = useState<RecView>("supplier")
   const isLoading = loadingDocs || loadingReport
+
+  // ── Manual links ───────────────────────────────────────────────────────────
+  const { data: manualLinks = [], isLoading: loadingLinks } = useDocumentLinksQuery(accountabilityId)
+  const createLinkMutation = useCreateDocumentLinkMutation(accountabilityId)
+  const deleteLinkMutation = useDeleteDocumentLinkMutation(accountabilityId)
+
+  const [linkDialogOpen,       setLinkDialogOpen]       = useState(false)
+  const [preselectedNfId,      setPreselectedNfId]      = useState<string | undefined>()
+  const [preselectedReceiptId, setPreselectedReceiptId] = useState<string | undefined>()
+
+  function openLinkDialog(opts?: { nfId?: string; receiptId?: string }) {
+    setPreselectedNfId(opts?.nfId)
+    setPreselectedReceiptId(opts?.receiptId)
+    setLinkDialogOpen(true)
+  }
+
+  async function handleConfirmLink(pairs: { notaFiscalId: string; receiptId: string; note?: string }[]) {
+    await Promise.all(pairs.map((p) => createLinkMutation.mutateAsync(p)))
+    setLinkDialogOpen(false)
+  }
 
   // ── By Supplier ────────────────────────────────────────────────────────────
   const reportBySupplier = useMemo(() => {
@@ -362,6 +393,21 @@ export function ReconciliationTab({
       {/* ── NF ↔ Comprovante (server-side) ── */}
       {view === "nf_receipt" && (
         <>
+          {/* Header with link button */}
+          {canLink && (
+            <div className="flex items-center justify-end">
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5 h-8 text-xs"
+                onClick={() => openLinkDialog()}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Vincular manualmente
+              </Button>
+            </div>
+          )}
+
           {/* Summary pills */}
           {!loadingReconciliation && reconciliation && (
             <div className="flex flex-wrap gap-2">
@@ -422,7 +468,12 @@ export function ReconciliationTab({
                       </td>
                     </tr>
                   ) : reconItems.map((item, idx) => (
-                    <ReconciliationRow key={idx} item={item} />
+                    <ReconciliationRow
+                      key={idx}
+                      item={item}
+                      canLink={canLink}
+                      onLink={(nfId, receiptId) => openLinkDialog({ nfId, receiptId })}
+                    />
                   ))}
                 </tbody>
               </table>
@@ -439,6 +490,106 @@ export function ReconciliationTab({
               </div>
             )}
           </div>
+
+          {/* ── Manual links section ── */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Link2 className="h-4 w-4 text-muted-foreground" />
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                Vínculos Manuais
+              </p>
+              {manualLinks.length > 0 && (
+                <Badge variant="outline" className="text-[10px] py-0 h-4">{manualLinks.length}</Badge>
+              )}
+            </div>
+
+            {loadingLinks ? (
+              <div className="space-y-1.5">
+                {[1, 2].map((i) => <Skeleton key={i} className="h-12 w-full rounded-lg" />)}
+              </div>
+            ) : manualLinks.length === 0 ? (
+              <div className="flex items-center gap-2 rounded-lg border border-dashed px-4 py-3 text-xs text-muted-foreground">
+                <Link2Off className="h-4 w-4 shrink-0" />
+                Nenhum vínculo manual criado ainda.
+                {canLink && (
+                  <button
+                    type="button"
+                    onClick={() => openLinkDialog()}
+                    className="ml-auto text-primary underline-offset-2 hover:underline"
+                  >
+                    Criar vínculo
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="overflow-hidden rounded-xl border border-border">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border bg-muted/40">
+                      <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Nota Fiscal</th>
+                      <th className="px-3 py-2 text-center text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">→</th>
+                      <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Comprovante</th>
+                      <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Observação</th>
+                      {canLink && <th className="px-3 py-2" />}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {manualLinks.map((link) => (
+                      <tr key={link.id} className="hover:bg-muted/30 transition-colors">
+                        <td className="max-w-[180px] px-3 py-2.5">
+                          <p className="truncate font-medium">{link.notaFiscal.fileName}</p>
+                          <div className="flex items-center gap-2">
+                            {link.notaFiscal.documentNumber && (
+                              <span className="font-mono text-[10px] text-muted-foreground">#{link.notaFiscal.documentNumber}</span>
+                            )}
+                            {link.notaFiscal.amount != null && (
+                              <span className="text-[10px] text-muted-foreground">{fmt(link.notaFiscal.amount)}</span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-3 py-2.5 text-center">
+                          <Link2 className="h-3.5 w-3.5 text-primary inline" />
+                        </td>
+                        <td className="max-w-[180px] px-3 py-2.5">
+                          <p className="truncate font-medium">{link.receipt.fileName}</p>
+                          {link.receipt.amount != null && (
+                            <span className="text-[10px] text-muted-foreground">{fmt(link.receipt.amount)}</span>
+                          )}
+                        </td>
+                        <td className="max-w-[200px] px-3 py-2.5">
+                          <p className="truncate text-muted-foreground">{link.note ?? "—"}</p>
+                        </td>
+                        {canLink && (
+                          <td className="px-3 py-2.5 text-right">
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                              disabled={deleteLinkMutation.isPending}
+                              onClick={() => deleteLinkMutation.mutate(link.id)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          {/* Dialog */}
+          <LinkDocumentsDialog
+            open={linkDialogOpen}
+            onOpenChange={setLinkDialogOpen}
+            documents={documents}
+            isPending={createLinkMutation.isPending}
+            onConfirm={handleConfirmLink}
+            preselectedNfId={preselectedNfId}
+            preselectedReceiptId={preselectedReceiptId}
+          />
         </>
       )}
     </div>
@@ -447,7 +598,15 @@ export function ReconciliationTab({
 
 // ── Reconciliation Row ────────────────────────────────────────────────────────
 
-function ReconciliationRow({ item }: { item: ReconciliationItemModel }) {
+function ReconciliationRow({
+  item,
+  canLink,
+  onLink,
+}: {
+  item: ReconciliationItemModel
+  canLink?: boolean
+  onLink?: (nfId: string | undefined, receiptId: string | undefined) => void
+}) {
   const cfg        = statusCfg(item.status)
   const rowBg      = item.status === "MATCHED"
     ? "hover:bg-green-50/20"
@@ -561,12 +720,24 @@ function ReconciliationRow({ item }: { item: ReconciliationItemModel }) {
         )}
       </td>
 
-      {/* Status */}
-      <td className="px-3 py-2.5 text-center">
-        <Badge variant="outline" className={cn("text-[9px] gap-1 whitespace-nowrap", cfg.badgeCls)}>
-          {cfg.icon}
-          {cfg.label}
-        </Badge>
+      {/* Status + link action */}
+      <td className="px-3 py-2.5">
+        <div className="flex flex-col items-center gap-1.5">
+          <Badge variant="outline" className={cn("text-[9px] gap-1 whitespace-nowrap", cfg.badgeCls)}>
+            {cfg.icon}
+            {cfg.label}
+          </Badge>
+          {canLink && (item.status === "UNMATCHED_NF" || item.status === "UNMATCHED_RECEIPT") && (
+            <button
+              type="button"
+              onClick={() => onLink?.(item.nf?.id, item.receipt?.id)}
+              className="flex items-center gap-0.5 text-[10px] text-primary hover:underline underline-offset-2"
+            >
+              <Link2 className="h-3 w-3" />
+              Vincular
+            </button>
+          )}
+        </div>
       </td>
     </tr>
   )

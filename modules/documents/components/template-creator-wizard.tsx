@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog"
@@ -16,7 +16,7 @@ import { PLACEHOLDERS, renderTemplate, wrapInPrintPage } from "../utils/template
 import { AccountabilityModel } from "@/modules/accountability/model/AccountabilityModel"
 import {
   Plus, Trash2, ArrowRight, CheckCircle2, Eye, Code2,
-  Wand2, Copy, ChevronDown, ChevronUp, Loader2,
+  Wand2, Copy, ChevronDown, ChevronUp,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
@@ -127,29 +127,50 @@ interface Props {
   open: boolean
   onClose: () => void
   onSave: (tpl: Omit<CustomTemplate, "id" | "createdAt">) => void
+  /** Pass an existing template to enter edit mode */
+  initialData?: CustomTemplate | null
 }
 
-export function TemplateCreatorWizard({ open, onClose, onSave }: Props) {
+export function TemplateCreatorWizard({ open, onClose, onSave, initialData }: Props) {
+  const isEditMode = !!initialData
+
   const [step, setStep] = useState(0)
 
-  // Step 1 — Info
-  const [title, setTitle]       = useState("")
-  const [description, setDesc]  = useState("")
-  const [badge, setBadge]       = useState("Personalizado")
-  const [badgeColor, setBadgeColor] = useState(BADGE_COLORS[0].className)
-
-  // Step 2 — Content
-  const [content, setContent] = useState(DEFAULT_CONTENT)
+  const [title,       setTitle]      = useState("")
+  const [description, setDesc]       = useState("")
+  const [badge,       setBadge]      = useState("Personalizado")
+  const [badgeColor,  setBadgeColor] = useState(BADGE_COLORS[0].className)
+  const [content,     setContent]    = useState(DEFAULT_CONTENT)
   const [showPlaceholders, setShowPlaceholders] = useState(false)
-
-  // Step 3 — Extra fields
   const [extraFields, setExtraFields] = useState<CustomField[]>([
-    { key: "approverName", label: "Nome do Aprovador", placeholder: "Ex: João Silva", required: false },
-    { key: "approverRole", label: "Cargo do Aprovador", placeholder: "Ex: Diretor", required: false },
+    { key: "approverName", label: "Nome do Aprovador", placeholder: "Ex: João Silva",  required: false },
+    { key: "approverRole", label: "Cargo do Aprovador", placeholder: "Ex: Diretor",    required: false },
   ])
-
-  // Step 4 — Preview extra values
   const [previewExtra, setPreviewExtra] = useState<Record<string, string>>({})
+
+  // Re-initialize when dialog opens with new initialData
+  useEffect(() => {
+    if (open) {
+      setStep(0)
+      if (initialData) {
+        setTitle(initialData.title)
+        setDesc(initialData.description ?? "")
+        setBadge(initialData.badge)
+        setBadgeColor(initialData.badgeColor ?? BADGE_COLORS[0].className)
+        setContent(initialData.content)
+        setExtraFields(initialData.extraFields ?? [])
+      } else {
+        setTitle(""); setDesc(""); setBadge("Personalizado")
+        setBadgeColor(BADGE_COLORS[0].className); setContent(DEFAULT_CONTENT)
+        setExtraFields([
+          { key: "approverName", label: "Nome do Aprovador", placeholder: "Ex: João Silva", required: false },
+          { key: "approverRole", label: "Cargo do Aprovador", placeholder: "Ex: Diretor",   required: false },
+        ])
+      }
+      setPreviewExtra({})
+      setShowPlaceholders(false)
+    }
+  }, [open, initialData])
 
   function addField() {
     setExtraFields((f) => [
@@ -175,10 +196,6 @@ export function TemplateCreatorWizard({ open, onClose, onSave }: Props) {
     if (!title.trim()) return
     onSave({ title, description, badge, badgeColor, content, extraFields })
     onClose()
-    // reset
-    setStep(0); setTitle(""); setDesc(""); setBadge("Personalizado")
-    setBadgeColor(BADGE_COLORS[0].className); setContent(DEFAULT_CONTENT)
-    setExtraFields([])
   }
 
   const previewHtml = wrapInPrintPage(
@@ -206,10 +223,12 @@ export function TemplateCreatorWizard({ open, onClose, onSave }: Props) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Wand2 className="size-5 text-primary" />
-            Criar template personalizado
+            {isEditMode ? "Editar template" : "Criar template personalizado"}
           </DialogTitle>
           <DialogDescription>
-            Defina um documento customizado para gerar a partir de qualquer prestação.
+            {isEditMode
+              ? "Modifique o template e salve as alterações."
+              : "Defina um documento customizado para gerar a partir de qualquer prestação."}
           </DialogDescription>
         </DialogHeader>
 
@@ -476,7 +495,7 @@ export function TemplateCreatorWizard({ open, onClose, onSave }: Props) {
           ) : (
             <Button disabled={!title.trim()} onClick={handleSave}>
               <CheckCircle2 className="size-4 mr-1.5" />
-              Salvar template
+              {isEditMode ? "Salvar alterações" : "Salvar template"}
             </Button>
           )}
         </DialogFooter>

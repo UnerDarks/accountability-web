@@ -37,12 +37,15 @@ import {
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { cn } from "@/lib/utils"
+import { useStartApprovalMutation } from "../../../hooks/queries/use-workflow-query"
+import { SelectApproversDialog } from "../../dialog/select-approvers/select-approvers-dialog"
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
 const ROLE_LABEL: Record<string, string> = {
   MANAGER: "Gerente",
   FINANCE_DIRECTOR: "Diretor Financeiro",
+  DIRECT: "Aprovador",
 }
 
 const INSTANCE_STATUS_LABEL: Record<WorkflowInstanceStatus, string> = {
@@ -384,18 +387,22 @@ function WorkflowNotStarted({ status }: { status: AccountabilityStatus }) {
 interface Props {
   accountabilityId: string
   status: AccountabilityStatus
+  responsibleName?: string
 }
 
-export function ApprovalTab({ accountabilityId, status }: Props) {
+export function ApprovalTab({ accountabilityId, status, responsibleName }: Props) {
   const workflowEnabled = ["READY_FOR_APPROVAL", "APPROVED", "REJECTED"].includes(status)
+  const canStartApproval = status === "READY_FOR_APPROVAL"
 
   const { data: instance, isLoading, isError } = useWorkflowQuery(accountabilityId, workflowEnabled)
 
-  const approveMutation = useApproveStepMutation(accountabilityId)
-  const rejectMutation  = useRejectStepMutation(accountabilityId)
+  const approveMutation     = useApproveStepMutation(accountabilityId)
+  const rejectMutation      = useRejectStepMutation(accountabilityId)
+  const startApprovalMutation = useStartApprovalMutation(accountabilityId)
 
-  const [approveTarget, setApproveTarget] = useState<StepExecutionResponse | null>(null)
-  const [rejectTarget,  setRejectTarget]  = useState<StepExecutionResponse | null>(null)
+  const [approveTarget,   setApproveTarget]   = useState<StepExecutionResponse | null>(null)
+  const [rejectTarget,    setRejectTarget]     = useState<StepExecutionResponse | null>(null)
+  const [selectApprovers, setSelectApprovers] = useState(false)
 
   if (!workflowEnabled) {
     return <WorkflowNotStarted status={status} />
@@ -418,6 +425,44 @@ export function ApprovalTab({ accountabilityId, status }: Props) {
   }
 
   if (isError || !instance) {
+    if (canStartApproval) {
+      return (
+        <>
+          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center gap-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+              <ShieldCheck className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <div>
+              <p className="font-medium text-sm">Aprovação não iniciada</p>
+              <p className="text-xs text-muted-foreground mt-1 max-w-xs">
+                A prestação está pronta para aprovação. Selecione os aprovadores para iniciar o fluxo.
+              </p>
+            </div>
+            <Button
+              className="gap-2"
+              onClick={() => setSelectApprovers(true)}
+            >
+              <ShieldCheck className="h-4 w-4" />
+              Iniciar Aprovação
+            </Button>
+          </div>
+
+          <SelectApproversDialog
+            open={selectApprovers}
+            onOpenChange={setSelectApprovers}
+            responsibleName={responsibleName}
+            isPending={startApprovalMutation.isPending}
+            onConfirm={(approverIds) => {
+              startApprovalMutation.mutate(
+                { approverIds },
+                { onSuccess: () => setSelectApprovers(false) }
+              )
+            }}
+          />
+        </>
+      )
+    }
+
     return (
       <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center gap-3">
         <AlertTriangle className="h-8 w-8 text-muted-foreground" />
@@ -515,6 +560,19 @@ export function ApprovalTab({ accountabilityId, status }: Props) {
           rejectMutation.mutate(
             { instanceId: instance.id, executionId: rejectTarget.id, payload: { comment } },
             { onSuccess: () => setRejectTarget(null) }
+          )
+        }}
+      />
+
+      <SelectApproversDialog
+        open={selectApprovers}
+        onOpenChange={setSelectApprovers}
+        responsibleName={responsibleName}
+        isPending={startApprovalMutation.isPending}
+        onConfirm={(approverIds) => {
+          startApprovalMutation.mutate(
+            { approverIds },
+            { onSuccess: () => setSelectApprovers(false) }
           )
         }}
       />

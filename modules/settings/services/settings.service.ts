@@ -1,13 +1,16 @@
 import { api } from "@/lib/axios"
 
-export type UserRole = "ADMIN" | "USER"
-
 export type UserProfile = {
   id: string
   username: string
   email: string
   phone: string | null
-  role: UserRole
+  roles: string[]
+}
+
+export type UserName = {
+  id: string
+  username: string
 }
 
 export type UpdateProfilePayload = {
@@ -33,5 +36,10 @@ export const SettingsService = {
 
   async changePassword(payload: ChangePasswordPayload): Promise<void> {
     await api.post("/users/me/change-password", payload)
+  },
+
+  async listUserNames(): Promise<UserName[]> {
+    const { data } = await api.get<UserName[]>("/users/names")
+    return data
   },
 }

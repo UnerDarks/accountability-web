@@ -22,7 +22,8 @@ interface Props {
 
 export function ChangeRoleDialog({ user, open, onOpenChange }: Props) {
   const mutation = useChangeRoleMutation()
-  const targetRole: UserRole = user.role === "ADMIN" ? "USER" : "ADMIN"
+  const isAdmin    = user.roles?.includes("ADMIN") ?? false
+  const targetRole: UserRole = isAdmin ? "USER" : "ADMIN"
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -31,7 +32,7 @@ export function ChangeRoleDialog({ user, open, onOpenChange }: Props) {
           <AlertDialogTitle>Alterar papel do usuário</AlertDialogTitle>
           <AlertDialogDescription>
             Você está prestes a alterar o papel de <strong>{user.username}</strong> de{" "}
-            <strong>{user.role === "ADMIN" ? "Administrador" : "Usuário"}</strong> para{" "}
+            <strong>{isAdmin ? "Administrador" : "Usuário"}</strong> para{" "}
             <strong>{targetRole === "ADMIN" ? "Administrador" : "Usuário"}</strong>.
             {targetRole === "ADMIN" && (
               <> O usuário terá acesso ao painel administrativo e deverá configurar o 2FA.</>

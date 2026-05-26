@@ -88,9 +88,9 @@ function AccountabilityDetailContent() {
   const { title, code, status, username, startDate, endDate } = general.values
 
   const submitMutation = useMutation({
-    mutationFn: () => AccountabilityService.update(id, { status: "SUBMITTED" }),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(accountabilityKeys.general(id), updated)
+    mutationFn: () => AccountabilityService.submit(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: accountabilityKeys.general(id) })
     },
   })
 
